@@ -3,6 +3,24 @@ declare(strict_types=1);
 
 global $_database;
 
+if (!function_exists('safe_query')) {
+    die('Access denied');
+}
+
+global $plugin;
+
+$modulname = 'joinus';
+$version = isset($plugin['version']) ? (string)$plugin['version'] : ($version ?? '1.0.3.3');
+$pluginName = 'JoinUs';
+$pluginPath = 'includes/plugins/joinus/';
+
+if (!function_exists('joinus_sql')) {
+    function joinus_sql($value): string
+    {
+        return escape((string)$value);
+    }
+}
+
 if (!function_exists('joinus_table_has_column')) {
     function joinus_table_has_column(string $table, string $column): bool
     {
@@ -144,8 +162,8 @@ $pluginColumns = [
     'website' => "'https://www.nexpell.de'",
     'index_link' => "'joinus'",
     'hiddenfiles' => "''",
-    'version' => "'1.0.3.3'",
-    'path' => "'includes/plugins/joinus/'",
+    'version' => "'" . joinus_sql($version) . "'",
+    'path' => "'" . joinus_sql($pluginPath) . "'",
     'status_display' => '1',
     'plugin_display' => '1',
     'widget_display' => '1',
@@ -180,7 +198,7 @@ safe_query("
 ");
 
 safe_query("
-    INSERT IGNORE INTO settings_plugins_lang
+    INSERT INTO settings_plugins_lang
         (content_key, language, content, modulname, updated_at)
     VALUES
         ('plugin_name_joinus', 'de', 'JoinUs', 'joinus', NOW()),
@@ -201,7 +219,7 @@ if ($installedRes && mysqli_fetch_assoc($installedRes)) {
         UPDATE settings_plugins_installed
         SET name = 'JoinUs',
             description = 'JoinUs application form',
-            version = '1.0.3.3',
+            version = '" . joinus_sql($version) . "',
             author = 'T-Seven',
             url = 'https://www.nexpell.de',
             folder = 'joinus',
@@ -213,7 +231,7 @@ if ($installedRes && mysqli_fetch_assoc($installedRes)) {
         INSERT INTO settings_plugins_installed
             (name, modulname, description, version, author, url, folder, installed_date)
         VALUES
-            ('JoinUs', 'joinus', 'JoinUs application form', '1.0.3.3', 'T-Seven', 'https://www.nexpell.de', 'joinus', NOW())
+            ('JoinUs', 'joinus', 'JoinUs application form', '" . joinus_sql($version) . "', 'T-Seven', 'https://www.nexpell.de', 'joinus', NOW())
     ");
 }
 
@@ -255,7 +273,7 @@ if ($snavRes && ($snavRow = mysqli_fetch_assoc($snavRes))) {
 
 if ($snavID > 0) {
     safe_query("
-        INSERT IGNORE INTO navigation_website_lang
+        INSERT INTO navigation_website_lang
             (content_key, language, content, modulname, updated_at)
         VALUES
             ('nav_sub_{$snavID}', 'de', 'Join Us', 'joinus', NOW()),
@@ -274,11 +292,32 @@ if ($snavID > 0) {
 $linkID = 0;
 $linkRes = safe_query("
     SELECT linkID FROM navigation_dashboard_links
-    WHERE modulname = 'joinus' AND url = 'admincenter.php?site=admin_joinus'
+    WHERE modulname = 'joinus'
     ORDER BY linkID ASC LIMIT 1
 ");
 if ($linkRes && ($linkRow = mysqli_fetch_assoc($linkRes))) {
     $linkID = (int) ($linkRow['linkID'] ?? 0);
+    $linkColumns = [
+        'catID' => '5',
+        'url' => "'admincenter.php?site=admin_joinus'",
+        'sort' => '1',
+    ];
+    if (joinus_table_has_column('navigation_dashboard_links', 'name')) {
+        $linkColumns = ['catID' => '5', 'name' => "'JoinUs'"] + array_slice($linkColumns, 1, null, true);
+    }
+    $linkUpdates = [];
+    foreach ($linkColumns as $column => $value) {
+        if (joinus_table_has_column('navigation_dashboard_links', $column)) {
+            $linkUpdates[] = "`{$column}` = {$value}";
+        }
+    }
+    if ($linkUpdates) {
+        safe_query("
+            UPDATE navigation_dashboard_links SET
+                " . implode(",\n                ", $linkUpdates) . "
+            WHERE linkID = " . $linkID . "
+        ");
+    }
 } else {
     $linkColumns = [
         'catID' => '5',
@@ -290,7 +329,7 @@ if ($linkRes && ($linkRow = mysqli_fetch_assoc($linkRes))) {
         $linkColumns = ['catID' => '5', 'name' => "'JoinUs'"] + array_slice($linkColumns, 1, null, true);
     }
     safe_query("
-        INSERT IGNORE INTO navigation_dashboard_links
+        INSERT INTO navigation_dashboard_links
             (`" . implode('`, `', array_keys($linkColumns)) . "`)
         VALUES
             (" . implode(', ', array_values($linkColumns)) . ")
@@ -300,7 +339,7 @@ if ($linkRes && ($linkRow = mysqli_fetch_assoc($linkRes))) {
 
 if ($linkID > 0) {
     safe_query("
-        INSERT IGNORE INTO navigation_dashboard_lang
+        INSERT INTO navigation_dashboard_lang
             (content_key, language, content, modulname, updated_at)
         VALUES
             ('nav_link_{$linkID}', 'de', 'JoinUs', 'joinus', NOW()),
