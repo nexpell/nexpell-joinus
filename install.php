@@ -155,11 +155,21 @@ INSERT IGNORE INTO plugins_joinus_types (type_key, label, is_enabled, sort_order
 /* =========================================================
    DEFAULT JOINUS ROLES
 ========================================================= */
-safe_query("
-    INSERT INTO plugins_joinus_roles
-        (role_id, is_enabled)
-    VALUES
-        (" . (int)$row['roleID'] . ", 1)
-    ON DUPLICATE KEY UPDATE
-        is_enabled = VALUES(is_enabled)
+$res = safe_query("
+    SELECT roleID
+    FROM user_roles
+    WHERE is_active = 1
+      AND roleID != 1
 ");
+
+while ($res && ($row = mysqli_fetch_assoc($res))) {
+
+    safe_query("
+        INSERT INTO plugins_joinus_roles
+            (role_id, is_enabled)
+        VALUES
+            (" . (int)$row['roleID'] . ", 1)
+        ON DUPLICATE KEY UPDATE
+            is_enabled = VALUES(is_enabled)
+    ");
+}
