@@ -3,14 +3,18 @@
     --joinus-card-body-bg: var(--nx-color-card-body-bg, var(--joinus-card-bg));
     --joinus-border: var(--nx-color-card-border, var(--bs-card-border-color, var(--bs-border-color, rgba(0, 0, 0, 0.12))));
     --joinus-muted: var(--nx-color-muted, var(--bs-secondary-color, #6c757d));
-    --joinus-panel-bg: color-mix(in srgb, var(--joinus-card-body-bg) 96%, var(--joinus-text) 4%);
-    --joinus-item-bg: color-mix(in srgb, var(--joinus-card-body-bg) 92%, var(--joinus-text) 8%);
-    --joinus-input-bg: color-mix(in srgb, var(--joinus-card-body-bg) 98%, var(--joinus-text) 2%);
+    --joinus-panel-bg: color-mix(in srgb, var(--joinus-card-body-bg) 92%, var(--joinus-text) 8%);
+    --joinus-item-bg: color-mix(in srgb, var(--joinus-card-body-bg) 86%, var(--joinus-text) 14%);
+    --joinus-input-bg: var(--joinus-card-bg);
+    --joinus-input-focus-bg: var(--joinus-card-bg);
+    --joinus-input-border: var(--nx-theme-field-border, color-mix(in srgb, var(--joinus-text) 52%, var(--joinus-border) 48%));
+    --joinus-input-outline: var(--nx-theme-field-outline, color-mix(in srgb, var(--joinus-input-border) 34%, transparent));
     --joinus-text: var(--nx-color-on-surface, var(--bs-body-color, #212529));
     --joinus-strong: var(--bs-emphasis-color, var(--joinus-text));
     --joinus-accent: var(--nx-color-primary, var(--nx-theme-accent, var(--bs-primary, #0d6efd)));
     --joinus-success: var(--bs-success, #198754);
-    --joinus-radius: var(--bs-border-radius);
+    --joinus-radius: var(--nx-component-radius, var(--bs-border-radius));
+    --joinus-shadow: var(--nx-component-shadow, var(--nx-theme-card-shadow, none));
     --joinus-border-width: var(--bs-border-width, 1px);
     margin: 1.5rem auto 2.5rem;
     width: 100%;
@@ -27,6 +31,7 @@
     color: var(--joinus-text);
     overflow: hidden;
     border-radius: var(--joinus-radius);
+    box-shadow: var(--joinus-shadow);
 }
 
 .joinus-card .card-body {
@@ -160,7 +165,7 @@
 
 .joinus-form {
     padding: 1rem;
-    background: var(--joinus-input-bg);
+    background: var(--joinus-panel-bg);
 }
 
 .joinus-form-grid {
@@ -186,11 +191,10 @@
 
 .joinus-field .form-control,
 .joinus-field .form-select {
-    min-height: 3rem;
-    
-    background: var(--joinus-input-bg);
-    border-color: var(--joinus-border);
-    color: var(--joinus-text);
+    background-color: var(--joinus-input-bg) !important;
+    border-color: var(--joinus-input-border) !important;
+    color: var(--joinus-text) !important;
+    box-shadow: 0 0 0 1px var(--joinus-input-outline);
 }
 
 .joinus-field .form-control::placeholder,
@@ -201,10 +205,10 @@
 
 .joinus-field .form-control:focus,
 .joinus-field .form-select:focus {
-    background: var(--joinus-input-bg);
-    border-color: var(--joinus-accent);
-    color: var(--joinus-text);
-    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--joinus-accent) 18%, transparent);
+    background-color: var(--joinus-input-focus-bg) !important;
+    border-color: var(--joinus-accent) !important;
+    color: var(--joinus-text) !important;
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--joinus-accent) 20%, transparent) !important;
 }
 
 .joinus-textarea {
@@ -239,7 +243,6 @@
 
 .joinus-submit {
     min-width: 12rem;
-    min-height: 3rem;
     border-radius: calc(var(--joinus-radius) * 0.75);
     font-weight: 600;
 }
@@ -247,7 +250,7 @@
 .joinus-success-panel {
     padding: 2rem 1.25rem;
     text-align: center;
-    background: var(--joinus-input-bg);
+    background: var(--joinus-panel-bg);
 }
 
 .joinus-success-icon {

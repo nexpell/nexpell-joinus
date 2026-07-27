@@ -156,7 +156,6 @@ $data_array = [
 ];
 
 echo $tpl->loadTemplate("joinus", "head", $data_array, 'plugin');
-echo '<link rel="stylesheet" href="/includes/plugins/joinus/css/joinus.css">';
 
 if (!isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
